@@ -84,3 +84,27 @@ en base a 10 puntos
 - ¿no conoces que posibles problemas traerá el desarrollo de esta actividad? 1pts
 
 # Medición del sprint
+
+# Scrum En GitHub
+
+## Kanban:
+
+### **GitHub projects para lista de productos**
+
+- se anotan toda la lista de productos con su descripción como user history
+    
+    ```python
+    Titulo de la tarea
+    - que quiero?
+    - Como lo queremos?
+    - accion o para que lo queremos?
+    
+    Criterio de aceptacion para que este completada
+    
+    ```
+    
+
+### **Issues para historias de usuarios**:
+
+- Los issues son la lista de producto, se deben discutir con la información disponible sobre la actividad,
+- Una ves completada la actividad deberá ser documentada en la wiki y debe ser cerrado el tema
