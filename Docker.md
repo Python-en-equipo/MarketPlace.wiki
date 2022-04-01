@@ -1,39 +1,37 @@
-## Rquerimientos:
+# Rquerimientos:
 
 1. instalar docker Destokc [https://www.docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop)
 2. Intalar los plugins de vscode  
     1. [https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker)
     2. [https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 
-## Docker simple Imagen
+# Docker simple Imagen
 
 entre las funciones de docker es tener un servidor aparte del nuestro para ejecutar el proyecto, para ello creamos una build para con los archivos de nuestro proyecto que seran trasladados a el contenedor de docker ademas esta build debera tener algunas instalaciones para trabajar con las herramientas del proyecto
 
 1. Creamos un archivo `Dokerfile` preferiblemente que este alado de manage.py
     
 ```python
-FROM python:3.8
-
-EXPOSE 8000
+FROM python:3.8-alpine3.15
 
 # Keeps Python from generating .pyc files in the container
 ENV PYTHONDONTWRITEBYTECODE=1
-
 # Turns off buffering for easier container logging
 ENV PYTHONUNBUFFERED=1
 
-# Install pip requirements 
-#COPY backend/requirements.txt /backend/
-#RUN python -m pip install --upgrade pip
-#RUN python -m pip install -r requirements.txt
-#RUN python3 manage.py makemigrations
-#RUN python3 manage.py migrate
-
 WORKDIR /app
-COPY . ./app
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "pythonPath.to.wsgi"]
+COPY ./requirements-deploy.txt ./
 
+RUN  apk update \
+  && apk add --no-cache gcc musl-dev postgresql-dev python3-dev  jpeg-dev zlib-dev \
+  && pip install --upgrade pip
+
+RUN python -m pip install -r requirements-deploy.txt 
+
+COPY ./ ./
+
+CMD [ "sh", "entrypoint.sh" ]
 ```
 
 Details:
@@ -103,7 +101,7 @@ Details:
     `docker exec -it [id o nombre] bash`  ⇒ ejecuta un programa disponible dentro del contenedor en un contenedor previamente creado
     
 
-## Docker compose
+# Docker compose
 
 podemos ejecutar nuestro proyecto normalmente dentro del container, el problema es que nuestro container no tiene una lectura para nuestra base de datos local, también hay otros servicios locales que necesita nuestro proyecto para ejecutarse, por ello usamos el compose
 
@@ -114,21 +112,20 @@ podemos ejecutar nuestro proyecto normalmente dentro del container, el problema 
 version: '3.4'
 
 services:
-    
-  redis:
-    restart: always
-    image: redis:5
-    ports:
-      - "6379:6379"
+  # redis:
+  #   restart: always
+  #   image: redis:5
+  #   ports:
+  #     - "6379:6379"
 
   db:
     restart: always
     #restart: unless-stopped
-    image: postgres
+    image: postgres:14.1-alpine3.15 
     volumes:
       - ./data/db:/var/lib/postgresql/data
     ports:
-      - 5432:5432 # para que sea visible en nuestro entorno local 
+      - 5431:5432 # para que sea visible en nuestro entorno local 
     environment:
       - POSTGRES_NAME=postgres
       - POSTGRES_USER=postgres
@@ -136,27 +133,27 @@ services:
 
   django:    
     restart: always
-    image: django
     container_name: django
     build:      
       context: .
-      dockerfile: ./Dockerfile
-    # Overrides default command so things don't shut down after the process ends.
-    command: sleep infinity   
-    # command: python manage.py runserver 0.0.0.0:8000
+      dockerfile: ./local.Dockerfile
+    command: >
+      sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     ports:
       - "8000:8000"
     environment:
       - POSTGRES_NAME=postgres
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
+      - POSTGRES_HOST=db
       - ALLOWED_HOSTS=127.0.0.1, localhost     
+      - DJANGO_KEY=123
+      - DEBUG=True
 
     volumes:
-      - .:/workspace
+      - .:/app
     depends_on:
       - db
-      - redis
 ```
 Explicaciones:
 cada subcategoria de redis sera una imagen o una terminal de linux que se ejecutara en nuestro container,  ose la maquina virtual que creamos,
@@ -184,7 +181,6 @@ cada subcategoria de redis sera una imagen o una terminal de linux que se ejecut
       - .:/workspace #=> define que archivos de nuestro projecto se llevara al container
     depends_on: #=> definecon que otras terminales se va a conocetar
       - db
-      - redis
 ```
     
 3. aquí prefiero agregar las variables de entorno a nuestro proyecto local para poder alternar entre entornos virtuales
