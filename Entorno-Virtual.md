@@ -25,7 +25,7 @@
 ### 1. en el entorno de desarrollo crea una carpeta `.devcontainer` que contendrá los siguientes archivos
 ### 2. El archivo `devcontainer.json` contiene la inicialización del contenedor por medio de vscode
 #### contenido del archivo `devcontainer.json` 
-```json
+```
 {
   "name": "Devcontainer Config for MarktPlace",
 
@@ -59,7 +59,7 @@
 ```
 
 #### contenido del archivo `docker-compose.yml` 
-```json
+```
 version: '3.4'
 services:
   # Update this to the name of the service you want to work with in your docker-compose.yml file
