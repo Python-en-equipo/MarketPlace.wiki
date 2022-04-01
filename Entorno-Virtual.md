@@ -105,14 +105,10 @@ services:
    
 ### 3. para ejecutar nuestro espacio de trabajo deberas cerrar el vscode y volverlo a abrir y utilizar la siguiente opción
     
-    ```
-    Reopen in Container
+![image](https://user-images.githubusercontent.com/79159146/161289902-d38a5149-3883-41dd-aa69-99d8ef7f493a.png)
+
     
-    ![Untitled](<https://s3-us-west-2.amazonaws.com/secure.notion-static.com/5e35b0d7-f744-4682-b20e-85c819fde17b/Untitled.png>)
-    
-    ```
-    
-### 4. Recuerda ejecutar los comandos omitidos en el Dockrfile
+### 4. Recuerda ejecutar los comandos omitidos en el Dockrfile tras completar la construcción del contenedor
 
 
     ```json
